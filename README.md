@@ -17,7 +17,7 @@
 ![ESLint](https://img.shields.io/badge/Lint-ESLint-4B32C3?logo=eslint&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-[Live Demo](#) · [Report Bug](../../issues) · [Request Feature](../../issues)
+[Live Demo](#) · [Report Bug](https://github.com/GANESH-0-0-7/JeevantaX_0.1/issues) · [Request Feature](https://github.com/GANESH-0-0-7/JeevantaX_0.1/issues)
 
 </div>
 
@@ -54,7 +54,8 @@
 | Workspace | Description |
 |-----------|-------------|
 | `frontend/` | React + Vite single-page application |
-| `backend/`  | Java 21 + Spring Boot API server and Telegram bot |
+| `backend_spring/` | Java 21 + Spring Boot API server and Telegram bot |
+| `output/` | Project screenshots used in this README |
 
 The platform offers role-aware experiences for **patients**, **doctors/therapists**, and **public visitors**. It combines:
 
@@ -106,10 +107,10 @@ Web portals alone can also feel distant when users want a quick conversational t
 | **Styling** | CSS + image assets | `index.css`, `assets/*.jpg` |
 | **State** | Client-side stores | `auth.store.js`, `appointment.store.js`, `ai.store.js` |
 | **Frontend hosting** | Vercel | `frontend/vercel.json` |
-| **Backend** | Java 21, Spring Boot 3.x (Spring Web, REST controllers) | `backend/pom.xml`, `JeevantaXApplication.java` |
-| **Build tool (backend)** | Maven | `backend/pom.xml` |
+| **Backend** | Java 21, Spring Boot 3.x (Spring Web, REST controllers) | `backend_spring/pom.xml`, `JeevantaXApplication.java` |
+| **Build tool (backend)** | Maven | `backend_spring/pom.xml` |
 | **Security** | Spring Security + JWT (token delivered via cookie), `BCryptPasswordEncoder` for passwords (`TODO: confirm in source`) | `security/`, `config/SecurityConfig.java` |
-| **Database** | Configured in `application.properties` (`TODO: specify, e.g. MongoDB`), accessed through Spring Data MongoDB / JPA | `backend/src/main/resources/application.properties`, `config/DatabaseConfig.java`, `entity/*.java` |
+| **Database** | Configured in `application.properties` (`TODO: specify, e.g. MongoDB`), accessed through Spring Data MongoDB / JPA | `backend_spring/src/main/resources/application.properties`, `config/DatabaseConfig.java`, `entity/*.java` |
 | **AI** | Google Gemini | `integration/gemini/GeminiClient.java` |
 | **Messaging** | Telegram Bot API | `integration/telegram/TelegramBot.java` |
 
@@ -129,7 +130,7 @@ flowchart TB
         Store["State Stores<br/>(auth, appointment, ai)"]
     end
 
-    subgraph Backend["Backend (backend/), Spring Boot"]
+    subgraph Backend["Backend (backend_spring/), Spring Boot"]
         Entry["Application Entry (JeevantaXApplication)<br/>+ Spring Security Filter Chain<br/>(JwtAuthenticationFilter)"]
         Routes["REST Controllers & Services<br/>(auth, appointment, vault,<br/>ai, therapist, list)"]
         Utils["Utilities & Integrations<br/>(GeminiClient, SymptomUtils,<br/>JwtService / CookieService)"]
@@ -165,10 +166,10 @@ flowchart TB
 <summary><b>Click to expand the full tree</b></summary>
 
 ```text
-JeevantaX-main/
+JeevantaX_0.1/
 ├── .gitignore
 ├── README.md
-├── backend/
+├── backend_spring/
 │   ├── pom.xml
 │   └── src/
 │       ├── main/
@@ -176,7 +177,7 @@ JeevantaX-main/
 │       │   │   ├── JeevantaXApplication.java  # Application entry point
 │       │   │   ├── config/
 │       │   │   │   ├── SecurityConfig.java    # Security filter chain, CORS, role rules
-│       │   │   │   └── DatabaseConfig.java    # Database configuration (replaces connectDB)
+│       │   │   │   └── DatabaseConfig.java    # Database configuration
 │       │   │   ├── controller/
 │       │   │   │   ├── AiController.java
 │       │   │   │   ├── AppointmentController.java
@@ -199,7 +200,7 @@ JeevantaX-main/
 │       │   │   │   ├── request/
 │       │   │   │   └── response/
 │       │   │   ├── security/
-│       │   │   │   ├── JwtAuthenticationFilter.java  # replaces protectRoute
+│       │   │   │   ├── JwtAuthenticationFilter.java  # validates JWT on each request
 │       │   │   │   ├── JwtService.java               # token generation / validation
 │       │   │   │   └── CookieService.java            # sets auth token as cookie
 │       │   │   ├── integration/
@@ -214,38 +215,58 @@ JeevantaX-main/
 │       │       └── application.properties
 │       └── test/
 │           └── java/com/jeevantax/            # Gemini connectivity check: TODO
-└── frontend/
-    ├── index.html
-    ├── vite.config.js
-    ├── vercel.json
-    ├── eslint.config.js
-    ├── package.json
-    └── src/
-        ├── App.jsx
-        ├── main.jsx
-        ├── index.css
-        ├── assets/               # 20 visual assets
-        ├── components/
-        │   ├── BackendConnectionLoader.jsx
-        │   ├── BackendWakeupLoader.jsx
-        │   ├── DoctorOnly.jsx
-        │   ├── HospitalMap.jsx       # placeholder (0 bytes)
-        │   ├── Navbar.jsx
-        │   ├── PatientOnly.jsx
-        │   ├── ProtectedRoute.jsx
-        │   ├── RestrictedRoute.jsx
-        │   └── Spinner.jsx
-        ├── pages/
-        │   ├── PublicHome.jsx · Home.jsx · JeevantaX.jsx
-        │   ├── Login.jsx · Signup.jsx · SelectRole.jsx
-        │   ├── PatientDashboard.jsx · DoctorDashboard.jsx
-        │   ├── TherapistFinder.jsx · BookAppointment.jsx
-        │   ├── TimeSlot.jsx · ConfirmPage.jsx
-        │   └── SymptomChecker.jsx · VaultPage.jsx
-        └── store/
-            ├── auth.store.js
-            ├── appointment.store.js
-            └── ai.store.js
+├── frontend/
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── vercel.json
+│   ├── eslint.config.js
+│   ├── package.json
+│   └── src/
+│       ├── App.jsx
+│       ├── main.jsx
+│       ├── index.css
+│       ├── assets/               # 20 visual assets
+│       ├── components/
+│       │   ├── BackendConnectionLoader.jsx
+│       │   ├── BackendWakeupLoader.jsx
+│       │   ├── DoctorOnly.jsx
+│       │   ├── HospitalMap.jsx       # placeholder (0 bytes)
+│       │   ├── Navbar.jsx
+│       │   ├── PatientOnly.jsx
+│       │   ├── ProtectedRoute.jsx
+│       │   ├── RestrictedRoute.jsx
+│       │   └── Spinner.jsx
+│       ├── pages/
+│       │   ├── PublicHome.jsx · Home.jsx · JeevantaX.jsx
+│       │   ├── Login.jsx · Signup.jsx · SelectRole.jsx
+│       │   ├── PatientDashboard.jsx · DoctorDashboard.jsx
+│       │   ├── TherapistFinder.jsx · BookAppointment.jsx
+│       │   ├── TimeSlot.jsx · ConfirmPage.jsx
+│       │   └── SymptomChecker.jsx · VaultPage.jsx
+│       └── store/
+│           ├── auth.store.js
+│           ├── appointment.store.js
+│           └── ai.store.js
+└── output/                       # Screenshots used in this README
+    ├── JeevantaBot.png
+    ├── WhatsApp Image 2026-12-03 at 6.43.06 PM.jpeg
+    ├── WhatsApp Image 2026-12-03 at 6.43.06 PM (5).jpeg
+    ├── booking.png
+    ├── careMate.png
+    ├── choose_role.png
+    ├── doctaor_dahbord.png
+    ├── doctor_login.png
+    ├── filling_appomirnt.png
+    ├── findMe.png
+    ├── loginofpateint.png
+    ├── paintent_dashboard.png
+    ├── paitent_dshaboard.png
+    ├── selct_slot.png
+    ├── tel_bot2.jpeg
+    ├── tel_bot4.jpeg
+    ├── telgeom_part1.jpeg
+    ├── telgram_bot5.jpeg
+    └── valt.png
 ```
 
 </details>
@@ -272,7 +293,7 @@ JeevantaX-main/
 
 ## ⚙️ Backend Architecture
 
-The backend is a **Spring Boot** application following a layered **controller → service → repository → entity** layout, with security, integration, and utility components alongside.
+The backend lives in `backend_spring/`. It is a **Spring Boot** application following a layered **controller → service → repository → entity** layout, with security, integration, and utility components alongside.
 
 | Module | Responsibility |
 |--------|----------------|
@@ -332,7 +353,7 @@ erDiagram
 
 </details>
 
-> Exact methods, paths, payloads, and responses are defined in the `@RestController` classes under `backend/src/main/java/.../controller/` and their DTOs. Consider adding OpenAPI/Swagger docs (see [Roadmap](#-roadmap)).
+> Exact methods, paths, payloads, and responses are defined in the `@RestController` classes under `backend_spring/src/main/java/.../controller/` and their DTOs. Consider adding OpenAPI/Swagger docs (see [Roadmap](#-roadmap)).
 
 ---
 
@@ -359,12 +380,14 @@ sequenceDiagram
 ```
 
 **Backend**
+
 - `JwtService` and `CookieService` issue JWT tokens via cookies after sign-up or login.
 - `JwtAuthenticationFilter` is registered in the **Spring Security** filter chain. It validates the token and attaches the authenticated user to the security context before controllers run.
 - Passwords are encoded with `BCryptPasswordEncoder` (`TODO: confirm in source`).
 - Role-based rules (patient / doctor) are configured in `SecurityConfig.java`.
 
 **Frontend**
+
 - `auth.store.js` tracks session state.
 - `ProtectedRoute.jsx` restricts pages to signed-in users.
 - `PatientOnly.jsx` and `DoctorOnly.jsx` gate role-specific dashboards.
@@ -411,15 +434,15 @@ flowchart LR
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/JeevantaX.git
-cd JeevantaX
+git clone https://github.com/GANESH-0-0-7/JeevantaX_0.1.git
+cd JeevantaX_0.1
 ```
 
 ### 2. Install dependencies
 
 ```bash
 # Backend (downloads Maven dependencies and builds the project)
-cd backend
+cd backend_spring
 mvn clean install
 
 # Frontend
@@ -435,7 +458,7 @@ See [Environment Variables](#-environment-variables).
 
 ```bash
 # Terminal 1: backend
-cd backend
+cd backend_spring
 mvn spring-boot:run
 
 # Terminal 2: frontend
@@ -446,7 +469,7 @@ npm run dev
 ### Optional scripts
 
 ```bash
-cd backend
+cd backend_spring
 
 # Run the Telegram bot
 # TODO: specify how the bot is started (e.g. enabled via a property / Spring profile)
@@ -461,7 +484,7 @@ mvn test
 
 ```bash
 # Backend: executable JAR
-cd backend
+cd backend_spring
 mvn clean package
 java -jar target/<artifact-name>.jar     # TODO: confirm artifact name in pom.xml
 
@@ -474,9 +497,9 @@ npm run build
 
 ## 🔑 Environment Variables
 
-The backend reads its configuration from `backend/src/main/resources/application.properties`, which references environment variables through `${...}` placeholders, so no secrets are committed. `.env` files remain git-ignored for `frontend/`. The variable and property **names below are placeholders**. Confirm the real names in the source files listed.
+The backend reads its configuration from `backend_spring/src/main/resources/application.properties`, which references environment variables through `${...}` placeholders, so no secrets are committed. `.env` files remain git-ignored for `frontend/`. The variable and property **names below are placeholders**. Confirm the real names in the source files listed.
 
-**`backend/src/main/resources/application.properties`**
+**`backend_spring/src/main/resources/application.properties`**
 
 ```properties
 # Server (see JeevantaXApplication.java)
@@ -541,17 +564,51 @@ VITE_API_URL=http://localhost:5000
 
 ## 📸 Screenshots
 
-> `TODO:` replace the placeholders with real screenshots. Store them in `docs/screenshots/` so they don't depend on external hosting such as Google Drive links, which are often blocked from hotlinking.
+All screenshots are stored in the [`output/`](output/) folder of this repository.
 
-| Landing Page | Login | Symptom Checker |
+### 🏠 Branding & Landing
+
+| CareMate | FindMe | JeevantaX Bot |
 |:---:|:---:|:---:|
-| ![Landing](docs/screenshots/landing.png) | ![Login](docs/screenshots/login.png) | ![Symptom Checker](docs/screenshots/symptom-checker.png) |
+| ![CareMate](output/careMate.png) | ![FindMe](output/findMe.png) | ![JeevantaX Bot](output/JeevantaBot.png) |
 
-| Booking Flow | Health Vault | Telegram Bot |
+### 🔐 Authentication & Role Selection
+
+| Patient Login | Doctor Login | Choose Role |
 |:---:|:---:|:---:|
-| ![Booking](docs/screenshots/booking.png) | ![Vault](docs/screenshots/vault.png) | ![Telegram](docs/screenshots/telegram.png) |
+| ![Patient Login](output/loginofpateint.png) | ![Doctor Login](output/doctor_login.png) | ![Choose Role](output/choose_role.png) |
 
-Bundled visual assets live in `frontend/src/assets/` (e.g. `bot1.jpg`, `bot2.jpg`, `symptom.jpg`, `therapist.jpg`).
+### 📊 Dashboards
+
+| Patient Dashboard | Patient Dashboard (Alt View) | Doctor Dashboard |
+|:---:|:---:|:---:|
+| ![Patient Dashboard](output/paintent_dashboard.png) | ![Patient Dashboard Alt](output/paitent_dshaboard.png) | ![Doctor Dashboard](output/doctaor_dahbord.png) |
+
+### 📅 Appointment Booking Flow
+
+| 1. Booking | 2. Fill Appointment Details | 3. Select Time Slot |
+|:---:|:---:|:---:|
+| ![Booking](output/booking.png) | ![Filling Appointment](output/filling_appomirnt.png) | ![Select Slot](output/selct_slot.png) |
+
+### 🗄️ Health Vault
+
+| Vault |
+|:---:|
+| ![Vault](output/valt.png) |
+
+### 💬 Telegram Bot
+
+| Bot Intro | Chat 1 | Chat 2 | Chat 3 |
+|:---:|:---:|:---:|:---:|
+| ![Telegram Part 1](output/telgeom_part1.jpeg) | ![Telegram Bot 2](output/tel_bot2.jpeg) | ![Telegram Bot 4](output/tel_bot4.jpeg) | ![Telegram Bot 5](output/telgram_bot5.jpeg) |
+
+### 📱 Additional Screenshots
+
+| Screenshot 1 | Screenshot 2 |
+|:---:|:---:|
+| ![Additional 1](output/WhatsApp%20Image%202026-12-03%20at%206.43.06%20PM.jpeg) | ![Additional 2](output/WhatsApp%20Image%202026-12-03%20at%206.43.06%20PM%20%285%29.jpeg) |
+
+Bundled UI assets used by the frontend live in `frontend/src/assets/` (e.g. `bot1.jpg`, `bot2.jpg`, `symptom.jpg`, `therapist.jpg`).
 
 ---
 
@@ -592,7 +649,7 @@ Contributions are welcome!
 4. Push the branch: `git push origin feature/your-feature`
 5. Open a Pull Request
 
-Please run `npm run lint` in `frontend/` and `mvn clean verify` in `backend/` before submitting.
+Please run `npm run lint` in `frontend/` and `mvn clean verify` in `backend_spring/` before submitting.
 
 ---
 
@@ -607,7 +664,7 @@ JeevantaX provides informational and organizational tools only. AI-generated and
 **JeevantaX** is a full-stack web and bot monorepo (React/Vite client + Java Spring Boot API and Telegram bot).
 
 - **Name:** `TODO`
-- **GitHub:** [@your-username](https://github.com/your-username)
+- **GitHub:** [@GANESH-0-0-7](https://github.com/GANESH-0-0-7)
 - **LinkedIn:** `TODO`
 - **Email:** `TODO`
 

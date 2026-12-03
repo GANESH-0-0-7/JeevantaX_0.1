@@ -8,7 +8,9 @@
 
 ![React](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Build-Vite-646CFF?logo=vite&logoColor=white)
-![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?logo=node.js&logoColor=white)
+![Java](https://img.shields.io/badge/Language-Java%2021-007396?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Backend-Spring%20Boot-6DB33F?logo=springboot&logoColor=white)
+![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4?logo=google&logoColor=white)
 ![Telegram](https://img.shields.io/badge/Bot-Telegram-26A5E4?logo=telegram&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
@@ -52,7 +54,7 @@
 | Workspace | Description |
 |-----------|-------------|
 | `frontend/` | React + Vite single-page application |
-| `backend/`  | Node.js API server and Telegram bot |
+| `backend/`  | Java 21 + Spring Boot API server and Telegram bot |
 
 The platform offers role-aware experiences for **patients**, **doctors/therapists**, and **public visitors**. It combines:
 
@@ -62,7 +64,7 @@ The platform offers role-aware experiences for **patients**, **doctors/therapist
 - 🤖 AI assistance powered by Google Gemini
 - 💬 Conversational access through a Telegram bot
 
-> **Scope note:** This document is derived from the repository structure and module inventory. Exact HTTP routes, schema fields, package versions, and environment variable names live in the source files. Cross-check them during local setup.
+> **Scope note:** This document is derived from the repository structure and module inventory. Exact HTTP routes, schema fields, dependency versions, and configuration property names live in the source files. Cross-check them during local setup. Spring Boot class names listed here mirror the original module inventory and should be verified against the source.
 
 ---
 
@@ -70,11 +72,11 @@ The platform offers role-aware experiences for **patients**, **doctors/therapist
 
 | Feature | Description | Key Files |
 |---------|-------------|-----------|
-| 👥 **Role-based access** | Separate onboarding and dashboards for patients and doctors, enforced on client and server | `SelectRole.jsx`, `PatientDashboard.jsx`, `DoctorDashboard.jsx`, `protectRoute.js` |
+| 👥 **Role-based access** | Separate onboarding and dashboards for patients and doctors, enforced on client and server | `SelectRole.jsx`, `PatientDashboard.jsx`, `DoctorDashboard.jsx`, `JwtAuthenticationFilter.java`, `SecurityConfig.java` |
 | 📅 **Appointment scheduling** | Find a therapist, enter booking details, pick a slot, confirm | `TherapistFinder.jsx`, `BookAppointment.jsx`, `TimeSlot.jsx`, `ConfirmPage.jsx` |
-| 🩺 **Symptom checker & AI** | Interactive symptom exploration backed by Gemini | `SymptomChecker.jsx`, `ai.store.js`, `gemini.js`, `symptom.js` |
-| 🗄️ **Personal health vault** | Store and manage personal health records | `VaultPage.jsx`, `vault.controller.js`, `vault.model.js` |
-| 💬 **Telegram bot** | Conversational access outside the web app | `telegramBot.js` |
+| 🩺 **Symptom checker & AI** | Interactive symptom exploration backed by Gemini | `SymptomChecker.jsx`, `ai.store.js`, `GeminiClient.java`, `SymptomUtils.java` |
+| 🗄️ **Personal health vault** | Store and manage personal health records | `VaultPage.jsx`, `VaultController.java`, `Vault.java` |
+| 💬 **Telegram bot** | Conversational access outside the web app | `TelegramBot.java` |
 | ⏳ **Cold-start UX** | Loaders that give feedback while a sleeping cloud backend wakes up | `BackendConnectionLoader.jsx`, `BackendWakeupLoader.jsx`, `Spinner.jsx` |
 
 ---
@@ -90,7 +92,7 @@ Patients and care seekers often juggle fragmented tools for:
 
 Web portals alone can also feel distant when users want a quick conversational touchpoint, or clear feedback while a cloud backend wakes from idle.
 
-**JeevantaX** brings these needs into one monorepo: a role-aware React client with connection/wake-up loaders and route guards, a Node.js backend, Gemini-backed AI helpers, vault and appointment modules, and a Telegram bot.
+**JeevantaX** brings these needs into one monorepo: a role-aware React client with connection/wake-up loaders and route guards, a Java Spring Boot backend, Gemini-backed AI helpers, vault and appointment modules, and a Telegram bot.
 
 ---
 
@@ -99,15 +101,17 @@ Web portals alone can also feel distant when users want a quick conversational t
 | Layer | Technology | Evidence in Repo |
 |-------|-----------|------------------|
 | **Frontend** | React (JSX) | `frontend/src/App.jsx`, `main.jsx`, `pages/*.jsx` |
-| **Build tool** | Vite | `vite.config.js`, `index.html` |
+| **Build tool (frontend)** | Vite | `vite.config.js`, `index.html` |
 | **Linting** | ESLint | `eslint.config.js` |
 | **Styling** | CSS + image assets | `index.css`, `assets/*.jpg` |
 | **State** | Client-side stores | `auth.store.js`, `appointment.store.js`, `ai.store.js` |
 | **Frontend hosting** | Vercel | `frontend/vercel.json` |
-| **Backend** | Node.js | `backend/index.js`, `package.json` |
-| **Database** | Configured in `connectDB.js` (`TODO: specify, e.g. MongoDB`) | `backend/db/connectDB.js`, `models/*.model.js` |
-| **AI** | Google Gemini | `utils/gemini.js`, `test-gemini.js` |
-| **Messaging** | Telegram Bot API | `telegramBot.js` |
+| **Backend** | Java 21, Spring Boot 3.x (Spring Web, REST controllers) | `backend/pom.xml`, `JeevantaXApplication.java` |
+| **Build tool (backend)** | Maven | `backend/pom.xml` |
+| **Security** | Spring Security + JWT (token delivered via cookie), `BCryptPasswordEncoder` for passwords (`TODO: confirm in source`) | `security/`, `config/SecurityConfig.java` |
+| **Database** | Configured in `application.properties` (`TODO: specify, e.g. MongoDB`), accessed through Spring Data MongoDB / JPA | `backend/src/main/resources/application.properties`, `config/DatabaseConfig.java`, `entity/*.java` |
+| **AI** | Google Gemini | `integration/gemini/GeminiClient.java` |
+| **Messaging** | Telegram Bot API | `integration/telegram/TelegramBot.java` |
 
 ---
 
@@ -125,15 +129,15 @@ flowchart TB
         Store["State Stores<br/>(auth, appointment, ai)"]
     end
 
-    subgraph Backend["Backend (backend/)"]
-        Entry["Server Entry (index.js)<br/>+ protectRoute.js"]
-        Routes["Routes & Controllers<br/>(auth, appointment, vault,<br/>ai, therapist, list)"]
-        Utils["Utilities<br/>(gemini.js, symptom.js,<br/>generateTokenAndSetCookie.js)"]
-        Bot["Telegram Bot<br/>(telegramBot.js)"]
+    subgraph Backend["Backend (backend/), Spring Boot"]
+        Entry["Application Entry (JeevantaXApplication)<br/>+ Spring Security Filter Chain<br/>(JwtAuthenticationFilter)"]
+        Routes["REST Controllers & Services<br/>(auth, appointment, vault,<br/>ai, therapist, list)"]
+        Utils["Utilities & Integrations<br/>(GeminiClient, SymptomUtils,<br/>JwtService / CookieService)"]
+        Bot["Telegram Bot<br/>(TelegramBot)"]
     end
 
     subgraph Persistence["Database Layer"]
-        DB[("Database via connectDB.js<br/>(User, Appointment, Vault)")]
+        DB[("Database via Spring Data<br/>(User, Appointment, Vault)")]
     end
 
     subgraph External["External Services"]
@@ -165,37 +169,51 @@ JeevantaX-main/
 ├── .gitignore
 ├── README.md
 ├── backend/
-│   ├── index.js                  # Server entry point
-│   ├── telegramBot.js            # Telegram bot logic
-│   ├── test-gemini.js            # Standalone Gemini test script
-│   ├── package.json
-│   ├── controllers/
-│   │   ├── ai.controller.js
-│   │   ├── appointment.controller.js
-│   │   ├── auth.controller.js
-│   │   ├── list.controller.js
-│   │   ├── telegram.controller.js    # placeholder (0 bytes)
-│   │   └── vault.controller.js
-│   ├── db/
-│   │   └── connectDB.js
-│   ├── middlewares/
-│   │   └── protectRoute.js
-│   ├── models/
-│   │   ├── appointment.model.js
-│   │   ├── user.model.js
-│   │   └── vault.model.js
-│   ├── routes/
-│   │   ├── ai.route.js
-│   │   ├── appointment.route.js
-│   │   ├── auth.route.js
-│   │   ├── list.route.js
-│   │   ├── telegram.route.js         # placeholder (0 bytes)
-│   │   ├── therapistRoutes.js
-│   │   └── vault.route.js
-│   └── utils/
-│       ├── gemini.js
-│       ├── generateTokenAndSetCookie.js
-│       └── symptom.js
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/jeevantax/            # base package: TODO confirm
+│       │   │   ├── JeevantaXApplication.java  # Application entry point
+│       │   │   ├── config/
+│       │   │   │   ├── SecurityConfig.java    # Security filter chain, CORS, role rules
+│       │   │   │   └── DatabaseConfig.java    # Database configuration (replaces connectDB)
+│       │   │   ├── controller/
+│       │   │   │   ├── AiController.java
+│       │   │   │   ├── AppointmentController.java
+│       │   │   │   ├── AuthController.java
+│       │   │   │   ├── ListController.java
+│       │   │   │   ├── TherapistController.java
+│       │   │   │   ├── TelegramController.java   # placeholder (webhook not wired)
+│       │   │   │   └── VaultController.java
+│       │   │   ├── service/                   # business logic for each controller
+│       │   │   │   └── impl/
+│       │   │   ├── repository/
+│       │   │   │   ├── AppointmentRepository.java
+│       │   │   │   ├── UserRepository.java
+│       │   │   │   └── VaultRepository.java
+│       │   │   ├── entity/
+│       │   │   │   ├── Appointment.java
+│       │   │   │   ├── User.java
+│       │   │   │   └── Vault.java
+│       │   │   ├── dto/
+│       │   │   │   ├── request/
+│       │   │   │   └── response/
+│       │   │   ├── security/
+│       │   │   │   ├── JwtAuthenticationFilter.java  # replaces protectRoute
+│       │   │   │   ├── JwtService.java               # token generation / validation
+│       │   │   │   └── CookieService.java            # sets auth token as cookie
+│       │   │   ├── integration/
+│       │   │   │   ├── gemini/
+│       │   │   │   │   └── GeminiClient.java
+│       │   │   │   └── telegram/
+│       │   │   │       └── TelegramBot.java
+│       │   │   ├── exception/                 # global exception handling
+│       │   │   └── util/
+│       │   │       └── SymptomUtils.java
+│       │   └── resources/
+│       │       └── application.properties
+│       └── test/
+│           └── java/com/jeevantax/            # Gemini connectivity check: TODO
 └── frontend/
     ├── index.html
     ├── vite.config.js
@@ -254,19 +272,24 @@ JeevantaX-main/
 
 ## ⚙️ Backend Architecture
 
-The backend follows a modular **route → controller → model → utility** layout.
+The backend is a **Spring Boot** application following a layered **controller → service → repository → entity** layout, with security, integration, and utility components alongside.
 
 | Module | Responsibility |
 |--------|----------------|
-| `index.js` | Initializes the server, connects the DB, registers middleware, mounts routes |
-| `db/connectDB.js` | Establishes the database connection |
-| `routes/` | `auth`, `appointment`, `vault`, `ai`, `therapistRoutes`, `list`, `telegram` (placeholder) |
-| `controllers/` | Business logic for each route module |
-| `middlewares/protectRoute.js` | Verifies credentials/tokens before reaching protected controllers |
-| `utils/generateTokenAndSetCookie.js` | Generates auth tokens and sets them as cookies |
-| `utils/gemini.js` | Google Gemini integration |
-| `utils/symptom.js` | Symptom-related helper logic |
-| `telegramBot.js` | Telegram bot command/message handling |
+| `JeevantaXApplication.java` | Spring Boot entry point; bootstraps the application context, database connection, security, and controllers |
+| `config/DatabaseConfig.java` | Establishes and configures the database connection (together with `application.properties`) |
+| `config/SecurityConfig.java` | Spring Security filter chain, CORS, and role-based authorization rules |
+| `controller/` | REST controllers: `Auth`, `Appointment`, `Vault`, `Ai`, `Therapist`, `List`, `Telegram` (placeholder) |
+| `service/` & `service/impl/` | Business logic for each controller module |
+| `repository/` | Spring Data repositories for `User`, `Appointment`, and `Vault` |
+| `entity/` | Persistence classes for `User`, `Appointment`, and `Vault` |
+| `dto/` | Request and response objects exchanged with the React client |
+| `security/JwtAuthenticationFilter.java` | Verifies credentials/tokens before requests reach protected controllers |
+| `security/JwtService.java`, `security/CookieService.java` | Generate auth tokens and set them as cookies |
+| `integration/gemini/GeminiClient.java` | Google Gemini integration |
+| `util/SymptomUtils.java` | Symptom-related helper logic |
+| `integration/telegram/TelegramBot.java` | Telegram bot command/message handling |
+| `exception/` | Global exception handling for API errors |
 
 ---
 
@@ -274,9 +297,9 @@ The backend follows a modular **route → controller → model → utility** lay
 
 | Model | Entity | Responsibility |
 |-------|--------|----------------|
-| `user.model.js` | **User** | Account records, credentials, role metadata (patient/doctor) |
-| `appointment.model.js` | **Appointment** | Consultations, time slots, booking status; links patients and doctors |
-| `vault.model.js` | **Vault** | Personal health record entries owned by users |
+| `User.java` | **User** | Account records, credentials, role metadata (patient/doctor) |
+| `Appointment.java` | **Appointment** | Consultations, time slots, booking status; links patients and doctors |
+| `Vault.java` | **Vault** | Personal health record entries owned by users |
 
 ```mermaid
 erDiagram
@@ -284,21 +307,21 @@ erDiagram
     USER ||--o{ VAULT : "owns records"
 ```
 
-> 📝 Exact field names, types, indexes, and references are defined in the model files. `TODO:` add a field-level ER diagram once finalized.
+> 📝 Exact field names, types, indexes, and references are defined in the entity classes. The database engine is configured in `application.properties` (`TODO: specify, e.g. MongoDB`) and accessed through Spring Data MongoDB / JPA accordingly. `TODO:` add a field-level ER diagram once finalized.
 
 ---
 
 ## 🔌 API Overview
 
-| Route Module | Controller | Domain | Notes |
-|--------------|-----------|--------|-------|
-| `auth.route.js` | `auth.controller.js` | Authentication & session | Uses `generateTokenAndSetCookie.js` and `protectRoute.js` |
-| `appointment.route.js` | `appointment.controller.js` | Appointments | Booking, slot selection, dashboard views |
-| `vault.route.js` | `vault.controller.js` | Health vault | Manage user vault entries |
-| `ai.route.js` | `ai.controller.js` | AI & symptoms | Uses `gemini.js` and `symptom.js` |
-| `therapistRoutes.js` | handler logic in route file | Therapists / specialists | Powers `TherapistFinder.jsx` |
-| `list.route.js` | `list.controller.js` | Catalog / list data | Supplies list data to client views |
-| `telegram.route.js` | `telegram.controller.js` | Telegram webhook | Placeholder, bot logic is in `telegramBot.js` |
+| Controller | Service | Domain | Notes |
+|------------|---------|--------|-------|
+| `AuthController` | `AuthService` | Authentication & session | Uses `JwtService`, `CookieService`, and `JwtAuthenticationFilter` |
+| `AppointmentController` | `AppointmentService` | Appointments | Booking, slot selection, dashboard views |
+| `VaultController` | `VaultService` | Health vault | Manage user vault entries |
+| `AiController` | `AiService` | AI & symptoms | Uses `GeminiClient` and `SymptomUtils` |
+| `TherapistController` | `TherapistService` | Therapists / specialists | Powers `TherapistFinder.jsx` |
+| `ListController` | `ListService` | Catalog / list data | Supplies list data to client views |
+| `TelegramController` | n/a | Telegram webhook | Placeholder, bot logic is in `TelegramBot` |
 
 <details>
 <summary><b>Endpoint reference template (fill in from source)</b></summary>
@@ -309,7 +332,7 @@ erDiagram
 
 </details>
 
-> Exact methods, paths, payloads, and responses are defined in `backend/routes/` and `backend/controllers/`. Consider adding OpenAPI/Swagger docs (see [Roadmap](#-roadmap)).
+> Exact methods, paths, payloads, and responses are defined in the `@RestController` classes under `backend/src/main/java/.../controller/` and their DTOs. Consider adding OpenAPI/Swagger docs (see [Roadmap](#-roadmap)).
 
 ---
 
@@ -319,25 +342,27 @@ erDiagram
 sequenceDiagram
     participant U as User
     participant FE as React Client
-    participant API as Node.js API
-    participant MW as protectRoute.js
+    participant API as Spring Boot API
+    participant MW as JwtAuthenticationFilter
     participant DB as Database
 
     U->>FE: Submit login / signup
     FE->>API: Auth request
     API->>DB: Verify / create user
-    API-->>FE: Token set via cookie (generateTokenAndSetCookie.js)
+    API-->>FE: Token set via cookie (JwtService / CookieService)
     FE->>FE: Update auth.store.js
     U->>FE: Open protected page
     FE->>API: Request with cookie
     API->>MW: Validate token
-    MW-->>API: Attach user context
+    MW-->>API: Attach user context (Spring Security context)
     API-->>FE: Protected data
 ```
 
 **Backend**
-- `generateTokenAndSetCookie.js` issues tokens via cookies after sign-up or login.
-- `protectRoute.js` validates the token and attaches the authenticated user before controllers run.
+- `JwtService` and `CookieService` issue JWT tokens via cookies after sign-up or login.
+- `JwtAuthenticationFilter` is registered in the **Spring Security** filter chain. It validates the token and attaches the authenticated user to the security context before controllers run.
+- Passwords are encoded with `BCryptPasswordEncoder` (`TODO: confirm in source`).
+- Role-based rules (patient / doctor) are configured in `SecurityConfig.java`.
 
 **Frontend**
 - `auth.store.js` tracks session state.
@@ -366,9 +391,9 @@ flowchart LR
 1. **Onboarding:** users arrive via `PublicHome.jsx` or `Home.jsx`, sign up or log in, and choose a role.
 2. **Dashboard routing:** role guards send users to the patient or doctor dashboard.
 3. **Booking:** find a specialist, enter details, pick a slot, confirm (via `appointment.store.js` and the appointments API).
-4. **AI assistance:** `SymptomChecker.jsx` → `ai.store.js` → `ai.route.js` → `ai.controller.js` → `gemini.js` / `symptom.js`.
+4. **AI assistance:** `SymptomChecker.jsx` → `ai.store.js` → `AiController` → `AiService` → `GeminiClient` / `SymptomUtils`.
 5. **Vault:** authenticated users manage records through `VaultPage.jsx` and the vault API.
-6. **Telegram:** users interact with the bot implemented in `telegramBot.js`.
+6. **Telegram:** users interact with the bot implemented in `TelegramBot.java`.
 
 ---
 
@@ -376,10 +401,12 @@ flowchart LR
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (LTS recommended) and npm
-- A database instance compatible with `backend/db/connectDB.js`
+- [Java Development Kit (JDK) 21](https://adoptium.net/)
+- [Apache Maven](https://maven.apache.org/) 3.9+ (`TODO: or use a Maven wrapper if included`)
+- [Node.js](https://nodejs.org/) (LTS recommended) and npm (for the React frontend)
+- A database instance compatible with the configuration in `application.properties`
 - A Google Gemini API key
-- A Telegram Bot token (only for `telegramBot.js`, from [@BotFather](https://t.me/BotFather))
+- A Telegram Bot token (only for the Telegram bot, from [@BotFather](https://t.me/BotFather))
 
 ### 1. Clone the repository
 
@@ -391,9 +418,9 @@ cd JeevantaX
 ### 2. Install dependencies
 
 ```bash
-# Backend
+# Backend (downloads Maven dependencies and builds the project)
 cd backend
-npm install
+mvn clean install
 
 # Frontend
 cd ../frontend
@@ -409,7 +436,7 @@ See [Environment Variables](#-environment-variables).
 ```bash
 # Terminal 1: backend
 cd backend
-node index.js            # or the start/dev script in package.json
+mvn spring-boot:run
 
 # Terminal 2: frontend
 cd frontend
@@ -420,13 +447,25 @@ npm run dev
 
 ```bash
 cd backend
-node telegramBot.js      # run the Telegram bot
-node test-gemini.js      # verify your Gemini setup
+
+# Run the Telegram bot
+# TODO: specify how the bot is started (e.g. enabled via a property / Spring profile)
+mvn spring-boot:run
+
+# Verify your Gemini setup
+# TODO: specify the Gemini connectivity check (e.g. a test class under src/test)
+mvn test
 ```
 
-### Production build (frontend)
+### Production build
 
 ```bash
+# Backend: executable JAR
+cd backend
+mvn clean package
+java -jar target/<artifact-name>.jar     # TODO: confirm artifact name in pom.xml
+
+# Frontend
 cd frontend
 npm run build
 ```
@@ -435,27 +474,59 @@ npm run build
 
 ## 🔑 Environment Variables
 
-`.env` files are git-ignored in the root, `backend/`, and `frontend/`. The variable **names below are placeholders**. Confirm the real names in the source files listed.
+The backend reads its configuration from `backend/src/main/resources/application.properties`, which references environment variables through `${...}` placeholders, so no secrets are committed. `.env` files remain git-ignored for `frontend/`. The variable and property **names below are placeholders**. Confirm the real names in the source files listed.
 
-**`backend/.env`**
+**`backend/src/main/resources/application.properties`**
+
+```properties
+# Server (see JeevantaXApplication.java)
+server.port=${PORT:5000}
+
+# Database (see config/DatabaseConfig.java)
+# TODO: specify the database; e.g. for MongoDB:
+spring.data.mongodb.uri=${DATABASE_URI}
+# For a relational database, use spring.datasource.* and spring.jpa.* instead.
+
+# Auth (see security/JwtService.java, security/JwtAuthenticationFilter.java)
+jwt.secret=${JWT_SECRET}
+
+# AI (see integration/gemini/GeminiClient.java)
+gemini.api-key=${GEMINI_API_KEY}
+
+# Telegram (see integration/telegram/TelegramBot.java)
+telegram.bot.token=${TELEGRAM_BOT_TOKEN}
+```
+
+**Backend environment variables (set in your OS or IDE run configuration)**
 
 ```env
-# Server (see backend/index.js)
 PORT=5000
-NODE_ENV=development
-
-# Database (see backend/db/connectDB.js)
 DATABASE_URI=your_database_connection_string
-
-# Auth (see utils/generateTokenAndSetCookie.js, middlewares/protectRoute.js)
 JWT_SECRET=your_long_random_secret
-
-# AI (see utils/gemini.js, test-gemini.js)
 GEMINI_API_KEY=your_gemini_api_key
-
-# Telegram (see telegramBot.js)
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 ```
+
+<details>
+<summary><b>Setting environment variables on Windows (PowerShell) and macOS/Linux</b></summary>
+
+```powershell
+# Windows PowerShell (current session)
+$env:DATABASE_URI="your_database_connection_string"
+$env:JWT_SECRET="your_long_random_secret"
+$env:GEMINI_API_KEY="your_gemini_api_key"
+$env:TELEGRAM_BOT_TOKEN="your_telegram_bot_token"
+```
+
+```bash
+# macOS / Linux
+export DATABASE_URI="your_database_connection_string"
+export JWT_SECRET="your_long_random_secret"
+export GEMINI_API_KEY="your_gemini_api_key"
+export TELEGRAM_BOT_TOKEN="your_telegram_bot_token"
+```
+
+</details>
 
 **`frontend/.env`**
 
@@ -491,9 +562,9 @@ Bundled visual assets live in `frontend/src/assets/` (e.g. `bot1.jpg`, `bot2.jpg
 - [x] Gemini-powered AI and symptom checker
 - [x] Personal health vault
 - [x] Backend cold-start loaders
-- [x] Telegram bot (core logic in `telegramBot.js`)
+- [x] Telegram bot (core logic in `TelegramBot.java`)
 - [ ] Implement `HospitalMap.jsx` (nearby hospital map)
-- [ ] Wire up `telegram.route.js` and `telegram.controller.js` (webhook support)
+- [ ] Wire up `TelegramController` (webhook support)
 - [ ] Automated tests (unit and integration for auth, appointments, vault, guards)
 - [ ] OpenAPI/Swagger docs and schema/migration notes
 - [ ] Structured logging, error monitoring, and a health-check endpoint
@@ -507,7 +578,7 @@ Bundled visual assets live in `frontend/src/assets/` (e.g. `bot1.jpg`, `bot2.jpg
 |-----------|----------|
 | **Multi-role, multi-step flows** across unauthenticated entry, role selection, dashboards, and a 4-step booking process | Separate client state stores (`auth`, `appointment`, `ai`) from route guards (`ProtectedRoute`, `PatientOnly`, `DoctorOnly`, `RestrictedRoute`) to keep navigation and state boundaries clear |
 | **Backend cold starts** on cloud hosting | Dedicated `BackendConnectionLoader`, `BackendWakeupLoader`, and `Spinner` components give explicit feedback while requests resolve |
-| **Bridging web and chat channels** | Telegram bot logic is isolated in `telegramBot.js`, separate from the HTTP routes, while AI utilities (`gemini.js`, `symptom.js`) remain reusable |
+| **Bridging web and chat channels** | Telegram bot logic is isolated in `TelegramBot.java`, separate from the REST controllers, while AI components (`GeminiClient`, `SymptomUtils`) remain reusable |
 
 ---
 
@@ -521,7 +592,7 @@ Contributions are welcome!
 4. Push the branch: `git push origin feature/your-feature`
 5. Open a Pull Request
 
-Please run `npm run lint` in `frontend/` before submitting.
+Please run `npm run lint` in `frontend/` and `mvn clean verify` in `backend/` before submitting.
 
 ---
 
@@ -533,7 +604,7 @@ JeevantaX provides informational and organizational tools only. AI-generated and
 
 ## 👤 Author
 
-**JeevantaX** is a full-stack web and bot monorepo (React/Vite client + Node.js API and Telegram bot).
+**JeevantaX** is a full-stack web and bot monorepo (React/Vite client + Java Spring Boot API and Telegram bot).
 
 - **Name:** `TODO`
 - **GitHub:** [@your-username](https://github.com/your-username)
